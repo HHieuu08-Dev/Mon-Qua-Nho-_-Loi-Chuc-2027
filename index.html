@@ -1,0 +1,856 @@
+Dưới đây là file `index.html` hoàn chỉnh, đã ghép đủ mọi yêu cầu từ đầu cuộc trò chuyện:
+
+* **21 câu Kinh Thánh** (Bản Truyền Thống 1925), giữ đúng nguyên văn đã có trong hội thoại, **không** có dấu `—` trước địa chỉ, có bộ đếm `Lời chúc x / 21`, nút **Đổi lời chúc** và **Sao chép**.
+* **Pháo hoa bắn chữ** ưu tiên `I LOVE JESUS` ngay đầu và luân phiên `THANK GOD`, `2027`, `GRACE`, `PEACE`, `HALLELUJAH`, `AMEN`, `BLESSED`, `HOPE`, `FAITH`, `JOY`, `LOVE`, `NEW YEAR`, `KING OF KINGS`, `EMMANUEL`, `CHÚC MỪNG` (tự động vẽ chữ lên canvas ẩn rồi gom hạt sáng tạo hình rõ nét trên bầu trời).
+* **Nhiều kiểu nổ**: `chrysanthemum`, `ring`, `willow`, `double`, `palm`, kèm chớp sáng nhẹ và chạm ra ngoài thẻ để bắn nổ kép tại vị trí con trỏ.
+* **Nhạc YouTube** *Xuân Đến Bên Nhà — Isaac Thái* (`zpzyKHmts4w`) với nút Bật nhạc / Tạm dừng và MV.
+* **Dòng credit** `Dev Bùi Hoàng Hiệu` nhỏ ở góc dưới phải.
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHÚC MỪNG NĂM MỚI 2027 ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-1:#040814;
+  --bg-2:#0d1c38;
+  --gold:#f0c869;
+  --gold-soft:#fbe7b2;
+  --cream:#f8f5ee;
+  --card:rgba(9,19,38,0.68);
+  --border:rgba(240,200,105,0.42);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:20px 20px 36px;
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(circle at 50% 8%,rgba(240,200,105,0.2),transparent 46%),
+    linear-gradient(155deg,var(--bg-1) 0%,var(--bg-2) 58%,#060f21 100%);
+  overflow-x:hidden;
+}
+#sky{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:0;
+}
+.card{
+  position:relative;
+  z-index:1;
+  width:min(100%,540px);
+  padding:34px 24px 28px;
+  text-align:center;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:28px;
+  box-shadow:0 24px 70px rgba(0,0,0,0.6),inset 0 0 0 1px rgba(255,255,255,0.06);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+h1{
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(24px,6vw,34px);
+  line-height:1.18;
+  letter-spacing:0.05em;
+  color:var(--gold-soft);
+  margin:0 0 16px;
+  text-transform:uppercase;
+  text-shadow:0 0 28px rgba(240,200,105,0.38);
+}
+.subtitle{
+  line-height:1.8;
+  margin:0 0 18px;
+  color:rgba(248,245,238,0.92);
+  font-size:15px;
+}
+.music-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:8px 12px;
+  margin:0 auto 14px;
+  padding:10px 14px;
+  border-radius:16px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(240,200,105,0.26);
+  font-size:13px;
+}
+.music-title{color:var(--gold-soft);font-weight:500}
+.music-btn{
+  border:1px solid rgba(240,200,105,0.45);
+  background:rgba(240,200,105,0.16);
+  color:var(--gold-soft);
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12.5px;
+  font-weight:600;
+  cursor:pointer;
+}
+.music-link{color:var(--gold);text-decoration:none;font-size:12.5px}
+.music-link:hover{text-decoration:underline}
+#yt-player-wrap{
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:14px;
+  overflow:hidden;
+  margin-bottom:14px;
+  display:none;
+  border:1px solid rgba(240,200,105,0.25);
+}
+#yt-player-wrap.show{display:block}
+#yt-player-wrap iframe{width:100%;height:100%;border:0}
+.gift-wrap{
+  position:relative;
+  display:inline-grid;
+  place-items:center;
+  margin:4px auto 8px;
+}
+.gift-glow{
+  position:absolute;
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(240,200,105,0.42),transparent 70%);
+  filter:blur(7px);
+  pointer-events:none;
+}
+.gift{
+  position:relative;
+  font-size:96px;
+  line-height:1;
+  border:0;
+  background:none;
+  cursor:pointer;
+  animation:bounce 2.2s ease-in-out infinite;
+  transition:transform .25s ease,filter .25s ease;
+  filter:drop-shadow(0 12px 26px rgba(240,200,105,0.38));
+}
+.gift:hover{transform:scale(1.08)}
+.gift.opened{animation:none;transform:scale(0.92)}
+@keyframes bounce{50%{transform:translateY(-11px)}}
+.hint{margin:4px 0 10px;font-size:13.5px;color:var(--gold-soft);opacity:.92}
+.message{
+  display:none;
+  margin-top:20px;
+  padding:20px 18px;
+  border-radius:20px;
+  background:rgba(255,255,255,0.045);
+  border:1px solid rgba(240,200,105,0.28);
+  line-height:1.85;
+  animation:appear .7s ease;
+}
+.message.show{display:block}
+.counter{
+  font-size:12px;
+  letter-spacing:0.08em;
+  color:rgba(248,245,238,0.65);
+  margin:0 0 8px;
+}
+.verse{
+  font-family:"Cormorant Garamond",serif;
+  font-style:italic;
+  font-size:20px;
+  line-height:1.52;
+  color:#fff6dc;
+  margin:0 0 6px;
+}
+.verse-ref{font-size:12.5px;color:var(--gold);font-weight:600;margin:0 0 14px}
+.message p{margin:8px 0;font-size:14.5px;color:rgba(248,245,238,0.93)}
+.message h2{
+  font-family:"Cormorant Garamond",serif;
+  color:var(--gold);
+  font-size:24px;
+  margin:14px 0 0;
+}
+@keyframes appear{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}
+button.action{
+  border:0;
+  padding:11px 18px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#f6d782,#d8a63c);
+  color:#111f38;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0 8px 22px rgba(216,166,60,0.35);
+  transition:transform .16s ease;
+}
+button.action:active{transform:scale(.96)}
+button.action.ghost{
+  background:rgba(255,255,255,0.08);
+  color:var(--cream);
+  border:1px solid rgba(255,255,255,0.2);
+  box-shadow:none;
+  font-weight:500;
+}
+.spark{
+  position:fixed;
+  bottom:-40px;
+  pointer-events:none;
+  animation:fly var(--dur,5s) linear forwards;
+  z-index:5;
+  filter:drop-shadow(0 0 8px rgba(240,200,105,0.6));
+}
+@keyframes fly{to{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+.footer{font-size:12px;margin-top:22px;color:rgba(248,245,238,0.6)}
+.dev-credit{
+  position:fixed;
+  right:14px;
+  bottom:10px;
+  z-index:6;
+  font-size:11px;
+  letter-spacing:0.04em;
+  color:rgba(248,245,238,0.48);
+  pointer-events:none;
+}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<main class="card">
+  <h1>CHÚC MỪNG NĂM MỚI 2027</h1>
+  <p class="subtitle">Có một món quà ân điển muốn gửi đến bạn.<br>Hãy chạm vào hộp quà bên dưới nhé!</p>
+
+  <div class="music-bar">
+    <span class="music-title">🎵 Xuân Đến Bên Nhà — Isaac Thái</span>
+    <button class="music-btn" id="musicToggle" type="button">Bật nhạc</button>
+    <button class="music-btn" id="videoToggle" type="button">MV</button>
+    <a class="music-link" href="https://www.youtube.com/watch?v=zpzyKHmts4w" target="_blank" rel="noopener">YouTube</a>
+  </div>
+
+  <div id="yt-player-wrap">
+    <div id="yt-player"></div>
+  </div>
+
+  <div class="gift-wrap">
+    <div class="gift-glow"></div>
+    <button class="gift" id="gift" aria-label="Mở quà">🎁</button>
+  </div>
+  <p class="hint" id="hint">Chạm để mở quà &amp; phát nhạc</p>
+
+  <section class="message" id="message" aria-live="polite">
+    <p class="counter" id="counter"></p>
+    <p class="verse" id="verse"></p>
+    <p class="verse-ref" id="verseRef"></p>
+    <p id="wish1"></p>
+    <h2 id="closing"></h2>
+  </section>
+
+  <div class="actions">
+    <button class="action" id="love">🎆 Bắn chữ</button>
+    <button class="action ghost" id="cycle">📖 Đổi lời chúc</button>
+    <button class="action ghost" id="copy">📋 Sao chép</button>
+  </div>
+
+  <p class="footer">Grace &amp; Peace • 2027</p>
+</main>
+
+<div class="dev-credit">Dev Bùi Hoàng Hiệu</div>
+
+<script>
+const VIDEO_ID = "zpzyKHmts4w";
+let ytPlayer = null;
+let ytReady = false;
+let isPlaying = false;
+let pendingPlay = false;
+
+const musicBtn = document.getElementById("musicToggle");
+const videoBtn = document.getElementById("videoToggle");
+const playerWrap = document.getElementById("yt-player-wrap");
+
+function updateMusicUI() {
+  musicBtn.textContent = isPlaying ? "Tạm dừng" : "Bật nhạc";
+}
+
+function playMusic() {
+  pendingPlay = true;
+  if (ytReady && ytPlayer && typeof ytPlayer.playVideo === "function") {
+    ytPlayer.unMute();
+    ytPlayer.playVideo();
+  }
+}
+
+function toggleMusic() {
+  if (!ytReady || !ytPlayer) {
+    playerWrap.classList.add("show");
+    pendingPlay = true;
+    return;
+  }
+  if (isPlaying) {
+    pendingPlay = false;
+    ytPlayer.pauseVideo();
+  } else {
+    playMusic();
+  }
+}
+
+musicBtn.addEventListener("click", toggleMusic);
+videoBtn.addEventListener("click", () => {
+  playerWrap.classList.toggle("show");
+  if (playerWrap.classList.contains("show") && !isPlaying) {
+    playMusic();
+  }
+});
+
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function () {
+  ytPlayer = new YT.Player("yt-player", {
+    videoId: VIDEO_ID,
+    playerVars: {
+      autoplay: 0,
+      loop: 1,
+      playlist: VIDEO_ID,
+      rel: 0,
+      playsinline: 1
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        if (pendingPlay) playMusic();
+      },
+      onStateChange: (e) => {
+        isPlaying = e.data === YT.PlayerState.PLAYING;
+        updateMusicUI();
+      }
+    }
+  });
+};
+
+const blessings = [
+  {
+    verse: "“Chúa lấy sự nhân từ mình đội cho năm làm mão triều;”",
+    ref: "Thi-thiên 65:11 (Bản Truyền Thống 1925)",
+    wish: "Cảm ơn Chúa vì một năm qua đã gìn giữ và dẫn dắt. Bước sang năm 2027, nguyện xin Cha ban cho bạn sức khỏe, sự khôn ngoan và bình an.",
+    closing: "✨ Nguyện ân điển Chúa ở cùng bạn! ✨"
+  },
+  {
+    verse: "“Cầu xin Đức Giê-hô-va ban phước cho ngươi và phù hộ ngươi! Cầu xin Đức Giê-hô-va chiếu sáng mặt Ngài trên ngươi, và làm ơn cho ngươi! Cầu xin Đức Giê-hô-va đoái xem ngươi và ban bình an cho ngươi!”",
+    ref: "Dân-số Ký 6:24–26 (Bản Truyền Thống 1925)",
+    wish: "Cầu xin ánh sáng mặt Chúa chiếu soi trên mọi dự định của bạn trong năm 2027, mở ra những cánh cửa phước hạnh đúng thời điểm của Ngài.",
+    closing: "🕊️ Bình an của Đấng Christ cai trị! 🕊️"
+  },
+  {
+    verse: "“Vậy xin Đức Chúa Trời của sự trông cậy, làm cho anh em đầy dẫy mọi điều vui vẻ và mọi điều bình an trong đức tin, hầu cho anh em nhờ quyền phép Đức Thánh Linh được dư dật sự trông cậy!”",
+    ref: "Rô-ma 15:13 (Bản Truyền Thống 1925)",
+    wish: "Chúc năm 2027 của bạn rực rỡ trong đức tin, không sờn lòng trước thử thách và luôn cảm nhận được sự hiện diện gần gũi của Chúa.",
+    closing: "💛 Mừng Năm Mới 2027 trong Chúa! 💛"
+  },
+  {
+    verse: "“Nầy, ta sắp làm một việc mới, việc nầy sẽ hiện ra ngay; các ngươi há chẳng biết sao? Ấy là ta sẽ vạch một con đường trong đồng vắng, và khiến những sông chảy trong nơi sa mạc.”",
+    ref: "Ê-sai 43:19 (Bản Truyền Thống 1925)",
+    wish: "Chúa không chỉ làm mới hoàn cảnh, Ngài còn mở đường ở nơi tưởng như không có lối. Đây là lời hứa đẹp để bước vào năm mới.",
+    closing: "🛤️ Chúa mở đường trong năm 2027! 🛤️"
+  },
+  {
+    verse: "“Hãy hát cho Đức Giê-hô-va một bài ca mới; Vì Ngài đã làm những sự lạ lùng: Tay hữu và cánh tay thánh của Ngài đã giải cứu Ngài.”",
+    ref: "Thi Thiên 98:1 (Bản Truyền Thống 1925)",
+    wish: "Một năm mới là dịp để hát một bài ca mới, kể lại những việc lạ lùng Chúa đã làm trong năm vừa qua.",
+    closing: "🎶 Hát bài ca mới ngợi khen Chúa! 🎶"
+  },
+  {
+    verse: "“Ngài sẽ yêu mến ngươi, ban phước cho ngươi, gia tăng ngươi, ban phước cho con cái ngươi, cho thổ sản ngươi, cho ngũ cốc, rượu, và dầu của ngươi, cho lứa đẻ của bò cái, chiên cái ngươi sai đông trên đất mà Ngài đã thề cùng tổ phụ ngươi, để ban cho ngươi.”",
+    ref: "Phục Truyền Luật Lệ Ký 7:13 (Bản Truyền Thống 1925)",
+    wish: "Phước lành của Chúa chạm đến cả gia đình, công việc và mùa màng. Chúng ta bắt đầu năm mới bằng lòng biết ơn vì mọi điều tốt lành đến từ Ngài.",
+    closing: "🌾 Cảm tạ Chúa vì phước dư dật! 🌾"
+  },
+  {
+    verse: "“Ấy là nhờ sự nhân từ Đức Giê-hô-va mà chúng ta chưa tuyệt. Vì sự thương xót của Ngài chẳng dứt; Mỗi buổi sáng thì lại mới luôn, sự thành tín Ngài là lớn lắm.”",
+    ref: "Ca Thương 3:22-23 (Bản Truyền Thống 1925)",
+    wish: "Lời này được viết giữa cảnh đổ nát của Giê-ru-sa-lem. Dù hoàn cảnh thế nào, lòng thương xót của Chúa vẫn mới mỗi buổi sáng, không chỉ mỗi đầu năm.",
+    closing: "🌅 Sự thành tín Ngài lớn lắm! 🌅"
+  },
+  {
+    verse: "“Ta sẽ ban cho chúng nó một lòng đồng nhau, phú thần mới trong các ngươi; bỏ lòng đá khỏi xác thịt chúng nó, và sẽ cho chúng nó lòng thịt;”",
+    ref: "Ê-xê-chi-ên 11:19 (Bản Truyền Thống 1925)",
+    wish: "Điều chúng ta cần nhất trong năm mới không phải là thêm quyết tâm, mà là một tấm lòng mềm mại mà chỉ Chúa mới có thể ban cho.",
+    closing: "💛 Xin Chúa ban lòng mới! 💛"
+  },
+  {
+    verse: "“Vậy, nếu ai ở trong Đấng Christ, thì nấy là người dựng nên mới; những sự cũ đã qua đi, nầy mọi sự đều trở nên mới.”",
+    ref: "2 Cô-rinh-tô 5:17 (Bản Truyền Thống 1925)",
+    wish: "Ở trong Đấng Christ, quá khứ không còn định nghĩa con người chúng ta. Đây là nền tảng cho mọi khởi đầu mới.",
+    closing: "✨ Mọi sự đều trở nên mới! ✨"
+  },
+  {
+    verse: "“rằng anh em phải bỏ cách ăn nết ở ngày trước, thoát lốt người cũ là người bị hư hỏng bởi tư dục dỗ dành, mà phải làm nên mới trong tâm chí mình, và mặc lấy người mới, tức là người đã được dựng nên giống như Đức Chúa Trời, trong sự công bình và sự thánh sạch của lẽ thật.”",
+    ref: "Ê-phê-sô 4:22-24 (Bản Truyền Thống 1925)",
+    wish: "Năm mới là lúc tốt để nhìn lại những thói quen cũ cần bỏ và xin Chúa giúp mình sống như người mới.",
+    closing: "✝️ Mặc lấy người mới trong Chúa! ✝️"
+  },
+  {
+    verse: "“Chớ nói dối nhau, vì đã lột bỏ người cũ cùng công việc nó, mà mặc lấy người mới là người đang đổi ra mới theo hình tượng Đấng dựng nên người ấy, đặng đạt đến sự hiểu biết đầy trọn.”",
+    ref: "Cô-lô-se 3:9-10 (Bản Truyền Thống 1925)",
+    wish: "Sự đổi mới là một tiến trình mỗi ngày. Chúa đang dần dần làm cho chúng ta giống hình ảnh Ngài hơn.",
+    closing: "🌟 Đổi ra mới từng ngày! 🌟"
+  },
+  {
+    verse: "“Ngợi khen Đức Chúa Trời, là Cha Đức Chúa Jêsus Christ chúng ta, Ngài lấy lòng thương xót cả thể khiến chúng ta lại sanh, đặng chúng ta nhờ sự Đức Chúa Jêsus Christ sống lại từ trong kẻ chết mà có sự trông cậy sống,”",
+    ref: "1 Phi-e-rơ 1:3 (Bản Truyền Thống 1925)",
+    wish: "Hy vọng của chúng ta là một “sự trông cậy sống”, vì nó dựa trên Chúa Jêsus đã sống lại từ kẻ chết.",
+    closing: "🕊️ Sự trông cậy sống đời đời! 🕊️"
+  },
+  {
+    verse: "“Đấng ngự trên ngôi phán rằng: Nầy, ta làm mới lại hết thảy muôn vật. Đoạn, lại rằng: Hãy chép; vì những lời nầy đều trung tín và chân thật.”",
+    ref: "Khải Huyền 21:5 (Bản Truyền Thống 1925)",
+    wish: "Một ngày kia, Chúa sẽ làm mới lại hết thảy muôn vật. Mỗi năm mới là một lời nhắc rằng ngày ấy đang đến gần.",
+    closing: "👑 Ngài làm mới lại muôn vật! 👑"
+  },
+  {
+    verse: "“Hỡi các thánh của Đức Giê-hô-va, hãy yêu mến Ngài. Đức Giê-hô-va gìn giữ những người thành tín, Nhưng báo cách nặng nề kẻ ăn ở kiêu ngạo. Hỡi các người trông cậy nơi Đức Giê-hô-va, Hãy vững lòng bền chí.”",
+    ref: "Thi Thiên 31:23-24 (Bản Truyền Thống 1925)",
+    wish: "Trước những điều chưa biết của năm mới, Lời Chúa khích lệ chúng ta hãy vững lòng bền chí và trông cậy nơi Ngài.",
+    closing: "💪 Vững lòng bền chí trong Chúa! 💪"
+  },
+  {
+    verse: "“Vì quả hẳn có sự thưởng thiện, Và sự trông đợi của con sẽ chẳng thành ra luống công.”",
+    ref: "Châm Ngôn 23:18 (Bản Truyền Thống 1925)",
+    wish: "Sự trông đợi nơi Chúa không bao giờ luống công. Những gì bạn gieo trong sự trung tín sẽ có ngày gặt hái.",
+    closing: "🌱 Gặt hái trong sự trung tín! 🌱"
+  },
+  {
+    verse: "“Những kẻ trai trẻ cũng phải mòn mỏi mệt nhọc, người trai tráng cũng phải vấp ngã. Nhưng ai trông đợi Đức Giê-hô-va thì chắc được sức mới, cất cánh bay cao như chim ưng; chạy mà không mệt nhọc, đi mà không mòn mỏi.”",
+    ref: "Ê-sai 40:30-31 (Bản Truyền Thống 1925)",
+    wish: "Sức người có giới hạn, nhưng ai trông đợi Đức Giê-hô-va sẽ được sức mới cho cả một năm dài phía trước.",
+    closing: "🦅 Cất cánh bay cao như chim ưng! 🦅"
+  },
+  {
+    verse: "“Nhưng ta, ta sẽ nhìn xem Đức Giê-hô-va, chờ đợi Đức Chúa Trời của sự cứu rỗi ta; Đức Chúa Trời ta sẽ nghe ta.”",
+    ref: "Mi-chê 7:7 (Bản Truyền Thống 1925)",
+    wish: "Tiên tri Mi-chê chọn nhìn xem Chúa giữa thời buổi khó khăn. Đó cũng là thái độ chúng ta cần khi bước vào năm mới.",
+    closing: "🙏 Nhìn xem Chúa và trông đợi! 🙏"
+  },
+  {
+    verse: "“Vả, sự trông cậy không làm cho hổ thẹn, vì sự yêu thương của Đức Chúa Trời rải khắp trong lòng chúng ta bởi Đức Thánh Linh đã được ban cho chúng ta.”",
+    ref: "Rô-ma 5:5 (Bản Truyền Thống 1925)",
+    wish: "Hy vọng trong Chúa không làm chúng ta hổ thẹn, vì Đức Thánh Linh đã đổ tình yêu của Đức Chúa Trời vào lòng chúng ta.",
+    closing: "❤️ Tình yêu Chúa tràn đầy! ❤️"
+  },
+  {
+    verse: "“Vì ngươi sẽ lan rộng ra bên hữu và bên tả; dòng dõi ngươi sẽ được các nước làm cơ nghiệp, và sẽ làm cho các thành hoang vu đông dân cư. Đừng sợ chi; vì ngươi sẽ chẳng bị hổ thẹn. Chớ mắc cỡ; vì ngươi chẳng còn xấu hổ nữa. Ngươi sẽ quên điều sỉ nhục lúc còn thơ ấu, và đừng nhớ lại sự nhơ nhuốc trong khi mình đương góa bụa.”",
+    ref: "Ê-sai 54:3-4 (Bản Truyền Thống 1925)",
+    wish: "Chúa phán với dân Ngài đừng sợ và đừng mắc cỡ về quá khứ. Năm mới có thể bắt đầu bằng sự tự do khỏi những điều sỉ nhục cũ.",
+    closing: "🕊️ Tự do và bình an trong Ngài! 🕊️"
+  },
+  {
+    verse: "“Đức Giê-hô-va phán: Vì ta biết ý tưởng ta nghĩ đối cùng các ngươi, là ý tưởng bình an, không phải tai họa, để cho các ngươi được sự trông cậy trong lúc cuối cùng của mình.”",
+    ref: "Giê-rê-mi 29:11 (Bản Truyền Thống 1925)",
+    wish: "Câu này được nói với dân Y-sơ-ra-ên đang bị lưu đày. Ngay cả trong hoàn cảnh khó khăn nhất, ý tưởng của Chúa vẫn là bình an và hy vọng.",
+    closing: "🌿 Ý tưởng bình an của Chúa! 🌿"
+  },
+  {
+    verse: "“Vả, tôi tưởng rằng những sự đau đớn bây giờ chẳng đáng so sánh với sự vinh hiển hầu đến, là sự sẽ được bày ra trong chúng ta.”",
+    ref: "Rô-ma 8:18 (Bản Truyền Thống 1925)",
+    wish: "Nguyện Chúa nâng đỡ lòng bạn trong năm 2027 để luôn hướng về sự vinh hiển đời đời mà Ngài đã sắm sẵn.",
+    closing: "👑 Vinh hiển Chúa sẽ được bày ra! 👑"
+  }
+];
+
+const TEXT_WORDS = [
+  "I LOVE JESUS",
+  "THANK GOD",
+  "2027",
+  "GRACE",
+  "PEACE",
+  "HALLELUJAH",
+  "AMEN",
+  "BLESSED",
+  "HOPE",
+  "FAITH",
+  "JOY",
+  "LOVE",
+  "NEW YEAR",
+  "KING OF KINGS",
+  "EMMANUEL",
+  "CHÚC MỪNG"
+];
+let wordIdx = 0;
+
+let bIdx = 0;
+let isOpen = false;
+
+const giftBtn = document.getElementById("gift");
+const msgEl = document.getElementById("message");
+const hintEl = document.getElementById("hint");
+
+function renderBlessing() {
+  const b = blessings[bIdx];
+  document.getElementById("counter").textContent = `Lời chúc ${bIdx + 1} / ${blessings.length}`;
+  document.getElementById("verse").textContent = b.verse;
+  document.getElementById("verseRef").textContent = b.ref;
+  document.getElementById("wish1").textContent = b.wish;
+  document.getElementById("closing").textContent = b.closing;
+}
+
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+const textCanvas = document.createElement("canvas");
+const textCtx = textCanvas.getContext("2d");
+
+let stars = [];
+let rockets = [];
+let sparks = [];
+let flashAlpha = 0;
+const palette = ["#f0c869", "#fbe7b2", "#fff6dc", "#38bdf8", "#fb7185", "#c084fc", "#4ade80"];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  stars = Array.from({ length: 165 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.9 + 0.35,
+    p: Math.random() * Math.PI * 2
+  }));
+}
+
+function sampleTextPoints(word) {
+  const maxW = Math.min(canvas.width * 0.9, 680);
+  const baseSize = word.length >= 12 ? 56 : word.length >= 8 ? 72 : 96;
+  const fontSize = Math.max(30, Math.min(baseSize, Math.floor(maxW / Math.max(4, word.length * 0.62))));
+
+  textCanvas.width = Math.ceil(maxW);
+  textCanvas.height = Math.ceil(fontSize * 1.6);
+  textCtx.clearRect(0, 0, textCanvas.width, textCanvas.height);
+  textCtx.fillStyle = "#ffffff";
+  textCtx.textAlign = "center";
+  textCtx.textBaseline = "middle";
+  textCtx.font = `700 ${fontSize}px "Be Vietnam Pro", "Cormorant Garamond", sans-serif`;
+  textCtx.fillText(word, textCanvas.width / 2, textCanvas.height / 2);
+
+  const img = textCtx.getImageData(0, 0, textCanvas.width, textCanvas.height).data;
+  const step = word.length >= 11 ? 5 : 4;
+  const pts = [];
+  for (let y = 0; y < textCanvas.height; y += step) {
+    for (let x = 0; x < textCanvas.width; x += step) {
+      if (img[(y * textCanvas.width + x) * 4 + 3] > 140) {
+        pts.push({
+          x: x - textCanvas.width / 2,
+          y: y - textCanvas.height / 2
+        });
+      }
+    }
+  }
+  return pts;
+}
+
+function explodeTextFirework(cx, cy, word) {
+  const pts = sampleTextPoints(word);
+  if (!pts.length) {
+    explodeFirework(cx, cy, "#f0c869", "double", 1.2);
+    return;
+  }
+  flashAlpha = Math.max(flashAlpha, 0.16);
+  for (const pt of pts) {
+    const jitterX = (Math.random() - 0.5) * 2.2;
+    const jitterY = (Math.random() - 0.5) * 2.2;
+    sparks.push({
+      mode: "text",
+      x: cx + jitterX,
+      y: cy + jitterY,
+      targetX: cx + pt.x,
+      targetY: cy + pt.y,
+      prevX: cx,
+      prevY: cy,
+      vx: (Math.random() - 0.5) * 9,
+      vy: (Math.random() - 0.5) * 9,
+      alpha: 1,
+      hold: 52 + Math.floor(Math.random() * 24),
+      decay: 0.015 + Math.random() * 0.01,
+      color: Math.random() < 0.72 ? "#fbe7b2" : "#fff6dc",
+      size: 2.1,
+      twinkle: true
+    });
+  }
+}
+
+function launchFirework(targetX, targetY, style, textWord) {
+  const x = targetX ?? (canvas.width * (0.12 + Math.random() * 0.76));
+  const destY = targetY ?? (canvas.height * (0.14 + Math.random() * 0.28));
+  const color = palette[Math.floor(Math.random() * palette.length)];
+  const chosenStyle = textWord
+    ? "text"
+    : (style ?? ["chrysanthemum", "ring", "willow", "double", "palm"][Math.floor(Math.random() * 5)]);
+  rockets.push({
+    x,
+    y: canvas.height + 10,
+    vx: (Math.random() - 0.5) * 1.4,
+    vy: -Math.max(8.8, Math.sqrt(2 * 0.145 * (canvas.height - destY))),
+    destY,
+    color,
+    style: chosenStyle,
+    textWord
+  });
+}
+
+function explodeFirework(x, y, color, style = "chrysanthemum", scale = 1) {
+  flashAlpha = Math.max(flashAlpha, 0.09);
+
+  if (style === "ring") {
+    const ringCount = 44;
+    for (let i = 0; i < ringCount; i++) {
+      const a = (Math.PI * 2 * i) / ringCount;
+      const spd = 4.2 * scale;
+      sparks.push({
+        mode: "burst",
+        x, y, prevX: x, prevY: y,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        alpha: 1, decay: 0.013, color, size: 2.4, twinkle: true, drag: 0.985, grav: 0.04
+      });
+    }
+    explodeFirework(x, y, "#fbe7b2", "chrysanthemum", 0.55);
+    return;
+  }
+
+  if (style === "palm") {
+    const rays = 24;
+    for (let i = 0; i < rays; i++) {
+      const a = (Math.PI * 2 * i) / rays;
+      const spd = (3.8 + Math.random() * 1.6) * scale;
+      sparks.push({
+        mode: "burst",
+        x, y, prevX: x, prevY: y,
+        vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 0.8,
+        alpha: 1, decay: 0.01, color: "#f0c869", size: 2.7, twinkle: false, drag: 0.974, grav: 0.095
+      });
+    }
+    return;
+  }
+
+  const count = style === "willow" ? 86 : style === "double" ? 96 : 74;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+    const baseSpeed = style === "willow" ? (2.3 + Math.random() * 3.4) : (1.6 + Math.random() * 5.2);
+    const speed = baseSpeed * scale * (style === "double" && i % 2 === 0 ? 0.65 : 1);
+    const c = style === "double" && i % 2 === 0
+      ? palette[(palette.indexOf(color) + 2) % palette.length]
+      : (i % 7 === 0 ? "#ffffff" : color);
+    sparks.push({
+      mode: "burst",
+      x, y, prevX: x, prevY: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      alpha: 1,
+      decay: style === "willow" ? (0.008 + Math.random() * 0.006) : (0.012 + Math.random() * 0.011),
+      color: c,
+      size: style === "willow" ? 1.8 : (Math.random() * 2.5 + 1.1),
+      twinkle: i % 3 === 0,
+      drag: style === "willow" ? 0.968 : 0.983,
+      grav: style === "willow" ? 0.11 : 0.058
+    });
+  }
+}
+
+function launchWordShow(specificWord) {
+  const word = specificWord ?? TEXT_WORDS[wordIdx % TEXT_WORDS.length];
+  if (!specificWord) wordIdx++;
+  launchFirework(canvas.width * 0.5, canvas.height * 0.24, "text", word);
+  setTimeout(() => launchFirework(canvas.width * 0.2, canvas.height * 0.28, "double"), 260);
+  setTimeout(() => launchFirework(canvas.width * 0.8, canvas.height * 0.28, "willow"), 420);
+}
+
+function drawSky() {
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "rgba(4, 8, 20, 0.18)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (flashAlpha > 0.005) {
+    ctx.fillStyle = `rgba(251,231,178,${flashAlpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    flashAlpha *= 0.86;
+  }
+
+  for (const s of stars) {
+    s.p += 0.03;
+    const a = 0.2 + 0.65 * Math.abs(Math.sin(s.p));
+    ctx.fillStyle = `rgba(251,231,178,${a.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = "lighter";
+
+  rockets = rockets.filter((rk) => {
+    const prevX = rk.x;
+    const prevY = rk.y;
+    rk.x += rk.vx;
+    rk.y += rk.vy;
+    rk.vy += 0.145;
+
+    ctx.strokeStyle = rk.color;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(prevX, prevY);
+    ctx.lineTo(rk.x, rk.y);
+    ctx.stroke();
+
+    if (rk.vy >= 0 || rk.y <= rk.destY) {
+      if (rk.style === "text") {
+        explodeTextFirework(rk.x, rk.y, rk.textWord || "I LOVE JESUS");
+      } else {
+        explodeFirework(rk.x, rk.y, rk.color, rk.style, 1.12);
+      }
+      return false;
+    }
+    return true;
+  });
+
+  sparks = sparks.filter((sp) => {
+    if (sp.mode === "text") {
+      const dx = sp.targetX - sp.x;
+      const dy = sp.targetY - sp.y;
+      sp.x += dx * 0.11;
+      sp.y += dy * 0.11;
+
+      if (Math.hypot(dx, dy) < 5) {
+        sp.hold--;
+        if (sp.hold <= 0) {
+          sp.y += 0.35;
+          sp.alpha -= sp.decay;
+        }
+      }
+      if (sp.alpha <= 0) return false;
+      const flicker = sp.twinkle ? (0.68 + 0.32 * Math.sin(performance.now() * 0.025 + sp.targetX)) : 1;
+      ctx.globalAlpha = Math.max(0, sp.alpha * flicker);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    }
+
+    sp.prevX = sp.x;
+    sp.prevY = sp.y;
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.vx *= sp.drag;
+    sp.vy = sp.vy * sp.drag + sp.grav;
+    sp.alpha -= sp.decay;
+
+    if (sp.alpha <= 0) return false;
+    const flicker = sp.twinkle ? (0.55 + 0.45 * Math.sin(performance.now() * 0.03 + sp.x)) : 1;
+    ctx.globalAlpha = Math.max(0, sp.alpha * flicker);
+    ctx.strokeStyle = sp.color;
+    ctx.lineWidth = sp.size;
+    ctx.beginPath();
+    ctx.moveTo(sp.prevX, sp.prevY);
+    ctx.lineTo(sp.x, sp.y);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.size * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    return true;
+  });
+
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  requestAnimationFrame(drawSky);
+}
+
+function salvo(times = 6) {
+  for (let i = 0; i < times; i++) {
+    setTimeout(() => {
+      launchFirework(
+        canvas.width * (0.08 + Math.random() * 0.84),
+        canvas.height * (0.1 + Math.random() * 0.34)
+      );
+    }, i * 200);
+  }
+}
+
+function hearts() {
+  const symbols = ["✨","💛","🕊️","🌟","✝️"];
+  for (let i = 0; i < 24; i++) {
+    const h = document.createElement("div");
+    h.className = "spark";
+    h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.fontSize = (18 + Math.random() * 20) + "px";
+    h.style.setProperty("--dur", (3.2 + Math.random() * 2.8) + "s");
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+  launchWordShow();
+  salvo(4);
+}
+
+function openGift() {
+  msgEl.classList.add("show");
+  giftBtn.classList.add("opened");
+  giftBtn.textContent = "✝️";
+  hintEl.textContent = "Đã mở quà — chạm lại để rắc thêm ánh sao";
+  isOpen = true;
+  playMusic();
+  hearts();
+}
+
+giftBtn.addEventListener("click", openGift);
+document.getElementById("love").addEventListener("click", hearts);
+document.getElementById("cycle").addEventListener("click", () => {
+  bIdx = (bIdx + 1) % blessings.length;
+  renderBlessing();
+  if (!isOpen) openGift();
+  else hearts();
+});
+document.getElementById("copy").addEventListener("click", async (e) => {
+  const b = blessings[bIdx];
+  const text = `CHÚC MỪNG NĂM MỚI 2027\n${b.verse} ${b.ref}\n${b.wish}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = e.target.textContent;
+    e.target.textContent = "✅ Đã sao chép";
+    setTimeout(() => e.target.textContent = old, 1600);
+  } catch {
+    alert(text);
+  }
+});
+
+addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".card")) return;
+  const color = palette[Math.floor(Math.random() * palette.length)];
+  explodeFirework(e.clientX, e.clientY, color, "double", 1.15);
+});
+
+addEventListener("resize", resize);
+resize();
+renderBlessing();
+ctx.fillStyle = "#040814";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+drawSky();
+launchWordShow("I LOVE JESUS");
+salvo(5);
+setInterval(() => {
+  if (document.hidden) return;
+  launchFirework();
+  launchFirework();
+  if (Math.random() < 0.35) {
+    setTimeout(() => launchWordShow(), 320);
+  }
+}, 1400);
+</script>
+</body>
+</html>
+
+```
